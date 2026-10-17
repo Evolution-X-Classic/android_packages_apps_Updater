@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import org.lineageos.updater.data.source.local.UpdatesLocalDataSource
 import org.lineageos.updater.data.source.network.UpdatesNetworkDataSource
+import org.lineageos.updater.data.source.network.toSupportInfo
 import org.lineageos.updater.data.source.network.toUpdate
 import org.lineageos.updater.deviceinfo.DeviceInfoUtils
 import org.lineageos.updater.notifications.NotificationHelper
@@ -27,6 +28,7 @@ class UpdatesRepository(
     private val networkDataSource: UpdatesNetworkDataSource,
     private val localDataSource: UpdatesLocalDataSource,
     private val systemUpdateInfoPublisher: SystemUpdateInfoPublisher,
+    private val appStateRepository: AppStateRepository,
 ) {
     fun observeLocalUpdates(): Flow<List<Update>> = localDataSource.observeUpdates()
 
@@ -55,9 +57,13 @@ class UpdatesRepository(
             }
         }
 
-        val networkUpdates = withContext(Dispatchers.IO) {
-            networkDataSource.fetchUpdates().map { it.toUpdate() }.filter { filterUpdates(it) }
+        val networkResponse = withContext(Dispatchers.IO) {
+            networkDataSource.fetchUpdates()
         }
+        appStateRepository.setSupportInfo(
+            networkResponse.maxByOrNull { it.timestamp }?.toSupportInfo() ?: SupportInfo()
+        )
+        val networkUpdates = networkResponse.map { it.toUpdate() }.filter { filterUpdates(it) }
 
         if (networkUpdates.isEmpty()) {
             systemUpdateInfoPublisher.publish()
