@@ -54,7 +54,7 @@ class SystemUpdateInfoPublisher(
                 status = pendingUpdate?.systemUpdateStatus ?: SystemUpdateManager.STATUS_IDLE,
                 title =
                     pendingUpdate?.let {
-                        context.getString(R.string.list_build_version, it.version)
+                        context.getString(R.string.header_build_version, it.version)
                     },
                 securityPatchLevel = pendingUpdate?.osPatchLevel,
             )

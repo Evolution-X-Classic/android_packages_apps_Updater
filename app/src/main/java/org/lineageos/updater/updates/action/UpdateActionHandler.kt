@@ -257,7 +257,7 @@ class UpdateActionHandler(
             update.timestamp,
         )
         val buildInfoText = activity.getString(
-            R.string.list_build_version_date,
+            R.string.header_build_version_date,
             update.version,
             buildDate,
         )

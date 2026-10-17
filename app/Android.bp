@@ -5,6 +5,7 @@
 
 android_app {
     name: "Updater",
+    package_name: "org.evolution.updater",
 
     defaults: ["SpaPrivilegedLib-defaults"],
 
